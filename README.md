@@ -200,7 +200,7 @@ Add your LabVerse application demonstration video link here.
 ### GitHub Repository
 
 Add your GitHub repository URL here.
-
+https://himanshidongre62-debug.github.io/LabVerse/
 ---
 
 **Project Name:** LabVerse
