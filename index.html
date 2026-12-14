@@ -1,0 +1,509 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabVerse | Virtual Science Laboratory</title>
+<style>
+:root{
+ --bg:#f3f6fc;--white:#fff;--navy:#14213d;
+ --blue:#2864dc;--cyan:#12b8c9;--text:#1c2940;
+ --muted:#77849a;--border:#e5eaf2;--green:#159b70;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#14213d;color:white;padding:23px 15px;flex-shrink:0}
+.logo{font-size:25px;font-weight:800;letter-spacing:1px;padding:8px 10px}
+.logo span{color:#36c9db}
+.tagline{font-size:10px;color:#a9bbd3;padding:0 10px 25px}
+.nav-title{font-size:10px;color:#879bb8;padding:15px 10px 8px;letter-spacing:1px}
+.nav button{display:flex;width:100%;gap:12px;align-items:center;
+ border:0;background:transparent;color:#cbd5e1;padding:13px 12px;
+ border-radius:9px;text-align:left;margin:3px 0;font-size:13px}
+.nav button.active,.nav button:hover{background:#263d62;color:white}
+.nav button.active{border-left:3px solid #39cadb}
+.sidebar-bottom{margin-top:35px;padding:12px;color:#a9bbd3;font-size:11px}
+.main{flex:1;min-width:0}
+.topbar{height:72px;background:white;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:12px}
+.topbar small{color:var(--muted)}
+.top-actions{display:flex;align-items:center;gap:12px}
+.role{border:1px solid var(--border);padding:9px;border-radius:8px;background:white}
+.avatar{width:36px;height:36px;border-radius:50%;background:#e0ecff;
+ display:grid;place-items:center;color:var(--blue);font-weight:bold}
+.content{padding:28px;max-width:1500px;margin:auto}
+.page{display:none}.page.active{display:block}
+h1{font-size:25px;margin:0 0 8px}
+h2{font-size:18px;margin:0 0 15px}
+p.sub{color:var(--muted);font-size:13px;margin:0 0 25px;line-height:1.6}
+.hero{background:linear-gradient(120deg,#162b50,#225e91);
+ border-radius:16px;color:white;padding:30px;display:flex;
+ justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
+.hero h1{font-size:29px}.hero p{color:#d6e5f7;line-height:1.6;font-size:13px}
+.hero-art{font-size:70px}
+.btn{border:0;border-radius:8px;padding:11px 16px;
+ background:var(--blue);color:white;font-weight:600;font-size:12px}
+.btn.secondary{background:#e9f0ff;color:var(--blue)}
+.btn.green{background:var(--green)}
+.btn.dark{background:var(--navy)}
+.btn:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:23px}
+.card{background:white;border:1px solid var(--border);border-radius:13px;padding:18px}
+.stat-icon{font-size:23px;margin-bottom:12px}
+.stat-number{font-size:26px;font-weight:800;margin:5px 0}
+.muted{color:var(--muted);font-size:12px}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.lab-card{background:white;border:1px solid var(--border);border-radius:14px;
+ padding:20px;cursor:pointer;transition:.2s}
+.lab-card:hover{transform:translateY(-3px);border-color:#8caef5}
+.lab-icon{font-size:32px;margin-bottom:13px}
+.lab-card h3{margin:5px 0;font-size:16px}
+.lab-card p{font-size:12px;color:var(--muted);line-height:1.5}
+.instrument-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.instrument{background:white;border:1px solid var(--border);border-radius:12px;
+ padding:18px;cursor:pointer}
+.instrument:hover{border-color:var(--blue)}
+.instrument .emoji{font-size:28px}
+.instrument h3{font-size:15px;margin:12px 0 5px}
+.instrument p{font-size:11px;color:var(--muted)}
+.badge{display:inline-block;border-radius:20px;padding:5px 9px;
+ background:#e6f7ef;color:#13835e;font-size:10px;font-weight:bold}
+.badge.blue{background:#e9f0ff;color:#2864dc}
+.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:20px;margin-bottom:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.workspace{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(220px,.8fr);gap:16px}
+.screen{background:#071521;border-radius:12px;padding:15px;color:#65e7c1}
+canvas{width:100%;display:block}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.control label{font-size:11px;color:var(--muted);display:block;margin-bottom:8px}
+.control input{width:100%;accent-color:var(--blue)}
+.reading{background:#f0f5ff;border-radius:9px;padding:12px}
+.reading strong{display:block;font-size:20px;color:var(--blue);margin-top:5px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:450px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);background:#f8faff}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.progress{height:8px;background:#e8edf5;border-radius:10px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--blue);border-radius:10px}
+.chartbars{display:flex;align-items:end;gap:15px;height:155px;padding:10px}
+.bar{flex:1;background:linear-gradient(#36bdd0,#2864dc);border-radius:6px 6px 0 0;position:relative;min-height:8px}
+.bar span{position:absolute;bottom:-23px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted)}
+input[type=text],input[type=number]{border:1px solid var(--border);padding:10px;border-radius:7px;width:100%;margin:5px 0 12px}
+.hardware-box{background:#eaf7f8;border:1px solid #bce8eb;padding:18px;border-radius:12px}
+.footer{padding:20px;color:var(--muted);font-size:11px;text-align:center}
+.mobile-menu{display:none}
+@media(max-width:900px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .cards3,.instrument-grid{grid-template-columns:repeat(2,1fr)}
+ .sidebar{width:205px}
+ .workspace{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .app{display:block}
+ .sidebar{width:100%;padding:12px}
+ .logo{font-size:21px}
+ .tagline,.nav-title,.sidebar-bottom{display:none}
+ .nav{display:flex;overflow-x:auto;gap:5px;padding-top:8px}
+ .nav button{white-space:nowrap;width:auto;font-size:11px;padding:10px}
+ .topbar{height:60px;padding:0 13px}
+ .content{padding:16px}
+ .grid{grid-template-columns:repeat(2,1fr);gap:9px}
+ .cards3,.instrument-grid{grid-template-columns:1fr 1fr;gap:9px}
+ .card,.lab-card,.instrument{padding:13px}
+ .hero{padding:20px}.hero h1{font-size:23px}
+ .hero-art{font-size:42px}
+ .hero p{font-size:11px}
+ h1{font-size:21px}
+ .top-actions{gap:6px}
+ .role{max-width:115px;font-size:10px}
+ .controls{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar">
+ <div class="logo">LAB<span>VERSE</span></div>
+ <div class="tagline">YOUR LABORATORY. EVERYWHERE.</div>
+ <div class="nav-title">MAIN MENU</div>
+ <nav class="nav">
+  <button class="active" data-page="home">🏠 Overview</button>
+  <button data-page="labs">🧪 Laboratories</button>
+  <button data-page="instruments">🔬 Instruments</button>
+  <button data-page="workspace">📊 Workspace</button>
+  <button data-page="experiments">📁 My Experiments</button>
+  <button data-page="analytics">📈 Data Analytics</button>
+  <button data-page="hardware">⚡ Hardware Center</button>
+  <button data-page="teacher">👩‍🏫 Teacher Portal</button>
+  <button data-page="reports">📄 Reports</button>
+ </nav>
+ <div class="sidebar-bottom">LABVERSE v1.0<br>Interactive Science Learning</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div><strong id="pageTitle">Overview</strong><br><small>Virtual Science Laboratory</small></div>
+ <div class="top-actions">
+  <select class="role" id="role" onchange="changeRole()">
+   <option value="Student">Student Portal</option>
+   <option value="Teacher">Teacher Portal</option>
+  </select>
+  <div class="avatar" id="avatar">S</div>
+ </div>
+</header>
+
+<div class="content">
+
+<!-- HOME -->
+<section class="page active" id="home">
+ <div class="hero">
+  <div>
+   <span class="badge">DIGITAL LABORATORY PLATFORM</span>
+   <h1>Welcome to LabVerse 👋</h1>
+   <p>Explore experiments. Operate instruments.<br>Learn science without boundaries.</p>
+   <button class="btn" onclick="showPage('labs')">Explore Laboratories →</button>
+  </div>
+  <div class="hero-art">🔬</div>
+ </div>
+ <div class="grid">
+  <div class="card"><div class="stat-icon">🧪</div><div class="muted">Available Labs</div><div class="stat-number">3</div><div class="muted">Science departments</div></div>
+  <div class="card"><div class="stat-icon">🔬</div><div class="muted">Instruments</div><div class="stat-number">8</div><div class="muted">Interactive tools</div></div>
+  <div class="card"><div class="stat-icon">📁</div><div class="muted">My Experiments</div><div class="stat-number" id="homeCount">0</div><div class="muted">Saved sessions</div></div>
+  <div class="card"><div class="stat-icon">📈</div><div class="muted">Learning Progress</div><div class="stat-number">75%</div><div class="muted">Demo progress</div></div>
+ </div>
+ <h2>Explore Laboratories</h2>
+ <div class="cards3">
+  <div class="lab-card" onclick="openLab('Physics')"><div class="lab-icon">⚛️</div><h3>Physics Lab</h3><p>Explore CRO, Galvanometer, Newton's Rings and more.</p><span class="badge">3 Instruments</span></div>
+  <div class="lab-card" onclick="openLab('Electronics')"><div class="lab-icon">⚡</div><h3>Electronics Lab</h3><p>Practice voltage, current and circuit measurements.</p><span class="badge blue">3 Instruments</span></div>
+  <div class="lab-card" onclick="openLab('Computer')"><div class="lab-icon">💻</div><h3>Computer Lab</h3><p>Explore CPU, RAM and digital logic simulators.</p><span class="badge">2 Simulators</span></div>
+ </div>
+ <div class="panel" style="margin-top:20px">
+  <div class="row"><h2>Recent Activity</h2><button class="btn secondary" onclick="showPage('experiments')">View all</button></div>
+  <div id="recent"><div class="empty">No experiments saved yet. Start your first experiment!</div></div>
+ </div>
+</section>
+
+<!-- LABS -->
+<section class="page" id="labs">
+ <h1>Laboratories</h1><p class="sub">Choose a laboratory to explore its instruments and experiments.</p>
+ <div class="cards3">
+  <div class="lab-card" onclick="openLab('Physics')"><div class="lab-icon">⚛️</div><h3>Physics Laboratory</h3><p>Optics, waves, electricity and measurements.</p><button class="btn">Open Lab</button></div>
+  <div class="lab-card" onclick="openLab('Electronics')"><div class="lab-icon">⚡</div><h3>Electronics Laboratory</h3><p>Electronic circuits and electrical measurements.</p><button class="btn">Open Lab</button></div>
+  <div class="lab-card" onclick="openLab('Computer')"><div class="lab-icon">💻</div><h3>Computer Laboratory</h3><p>Computer architecture and digital systems.</p><button class="btn">Open Lab</button></div>
+ </div>
+ <div class="panel" style="margin-top:20px">
+  <h2>How it works</h2>
+  <p class="muted">Select a lab → Choose an instrument → Operate controls → Observe readings → Save your experiment.</p>
+ </div>
+</section>
+
+<!-- INSTRUMENTS -->
+<section class="page" id="instruments">
+ <h1>Instrument Library</h1><p class="sub">Select an instrument to open its interactive workspace.</p>
+ <div class="row" style="margin-bottom:16px">
+  <select id="labFilter" class="role" onchange="filterInstruments()">
+   <option value="All">All Laboratories</option><option>Physics</option><option>Electronics</option><option>Computer</option>
+  </select>
+  <span class="badge">Virtual Mode Available</span>
+ </div>
+ <div class="instrument-grid" id="instrumentList"></div>
+</section>
+
+<!-- WORKSPACE -->
+<section class="page" id="workspace">
+ <div class="row"><div><h1 id="instrumentTitle">CRO Simulator</h1><p class="sub">Interactive instrument workspace</p></div><span class="badge">● Virtual Simulation</span></div>
+ <div class="panel">
+  <div class="row">
+   <strong>Operating Mode</strong>
+   <select id="mode" class="role" onchange="changeMode()"><option value="Virtual">Virtual Mode</option><option value="Hardware">Real Hardware Mode</option></select>
+  </div>
+  <p class="muted" id="modeMessage">Simulated instrument readings. Not a physical measurement.</p>
+ </div>
+ <div class="workspace">
+  <div class="panel">
+   <div class="row"><h2 id="screenTitle">Oscilloscope Display</h2><span class="badge">LIVE DEMO</span></div>
+   <div class="screen">
+    <canvas id="wave" width="800" height="330"></canvas>
+    <div class="row"><span id="screenReading">Frequency: 1.00 kHz</span><span id="screenVoltage">Voltage: 4.5 V</span></div>
+   </div>
+   <div class="row" style="margin-top:15px">
+    <button class="btn secondary" onclick="zoom(-1)">− Zoom</button>
+    <button class="btn secondary" onclick="zoom(1)">+ Zoom</button>
+    <button class="btn dark" onclick="pauseWave()" id="pauseBtn">Pause</button>
+    <button class="btn" onclick="resetInstrument()">Reset</button>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>Instrument Controls</h2>
+   <div class="controls">
+    <div class="control"><label>Volt / Div: <b id="voltVal">2</b> V</label><input type="range" id="volt" min="1" max="10" value="2" oninput="updateControls()"></div>
+    <div class="control"><label>Time / Div: <b id="timeVal">0.5</b> ms</label><input type="range" id="time" min="1" max="10" value="5" oninput="updateControls()"></div>
+    <div class="control"><label>Frequency: <b id="freqVal">1</b> kHz</label><input type="range" id="freq" min="1" max="10" value="1" oninput="updateControls()"></div>
+    <div class="control"><label>Amplitude: <b id="ampVal">4.5</b> V</label><input type="range" id="amp" min="1" max="10" value="4.5" step=".5" oninput="updateControls()"></div>
+   </div>
+   <div class="reading" style="margin-top:18px"><span class="muted">Calculated Frequency</span><strong id="frequencyResult">1.00 kHz</strong></div>
+   <div class="reading" style="margin-top:9px"><span class="muted">Peak Voltage (demo)</span><strong id="voltageResult">4.5 V</strong></div>
+   <button class="btn green" style="width:100%;margin-top:15px" onclick="saveExperiment()">Save Reading</button>
+  </div>
+ </div>
+ <div class="panel"><h2>Experiment Instructions</h2><p class="muted" id="instructions">Adjust frequency and amplitude. Observe how the waveform changes. Save your readings for later analysis.</p></div>
+</section>
+
+<!-- EXPERIMENTS -->
+<section class="page" id="experiments">
+ <h1>My Experiments</h1><p class="sub">Your saved laboratory sessions and readings.</p>
+ <div class="panel"><div class="row"><h2>Experiment History</h2><button class="btn secondary" onclick="exportCSV()">Export CSV</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Instrument</th><th>Mode</th><th>Frequency / Value</th><th>Voltage</th><th>Date</th></tr></thead><tbody id="experimentRows"></tbody></table></div>
+ <div id="experimentEmpty" class="empty">No saved readings. Open an instrument and save a reading.</div></div>
+</section>
+
+<!-- ANALYTICS -->
+<section class="page" id="analytics">
+ <h1>Data Analytics Dashboard</h1><p class="sub">Understand experiment records through data and visual insights.</p>
+ <div class="grid">
+  <div class="card"><div class="muted">Total Readings</div><div class="stat-number" id="totalReadings">0</div></div>
+  <div class="card"><div class="muted">Average Frequency</div><div class="stat-number" id="avgFrequency">0</div><div class="muted">kHz</div></div>
+  <div class="card"><div class="muted">Average Voltage</div><div class="stat-number" id="avgVoltage">0</div><div class="muted">Volts</div></div>
+  <div class="card"><div class="muted">Hardware Readings</div><div class="stat-number" id="hardwareCount">0</div></div>
+ </div>
+ <div class="panel"><h2>Saved Reading Comparison</h2><div class="chartbars" id="bars"></div><p class="muted">Voltage values from your saved experiment sessions.</p></div>
+ <div class="panel"><h2>Data Insights</h2><div id="insights" class="muted">Save experiments to generate insights from your readings.</div></div>
+</section>
+
+<!-- HARDWARE -->
+<section class="page" id="hardware">
+ <h1>Hardware Center</h1><p class="sub">Connect compatible educational hardware for physical measurements.</p>
+ <div class="hardware-box">
+  <h2>⚡ Hardware Connection</h2>
+  <p class="muted">This prototype demonstrates the hardware portal. A real ESP32 / Arduino integration requires compatible firmware and a communication bridge.</p>
+  <span class="badge blue" id="hardwareStatus">DEMO – NOT CONNECTED</span>
+  <div style="margin-top:17px">
+   <label class="muted">Select device</label>
+   <select id="device" class="role"><option>ESP32</option><option>Arduino</option><option>Compatible Data Acquisition Device</option></select>
+  </div>
+  <button class="btn" style="margin-top:15px" onclick="hardwareDemo()">Test Demo Connection</button>
+  <p id="hardwareMessage" class="muted">No physical device is currently connected.</p>
+ </div>
+ <div class="panel" style="margin-top:18px"><h2>Connection Requirements</h2>
+  <p class="muted">1. Compatible microcontroller<br>2. Correct sensor and firmware<br>3. USB serial or Wi-Fi communication<br>4. Supported browser or local bridge<br>5. Safe low-voltage test circuit</p>
+ </div>
+</section>
+
+<!-- TEACHER -->
+<section class="page" id="teacher">
+ <h1>Teacher Dashboard</h1><p class="sub">Monitor experiment activity and guide students.</p>
+ <div class="grid">
+  <div class="card"><div class="muted">Total Experiments</div><div class="stat-number" id="teacherTotal">0</div></div>
+  <div class="card"><div class="muted">Student Records</div><div class="stat-number">Demo</div></div>
+  <div class="card"><div class="muted">Active Labs</div><div class="stat-number">3</div></div>
+  <div class="card"><div class="muted">Assignments</div><div class="stat-number">2</div></div>
+ </div>
+ <div class="panel"><h2>Experiment Records</h2><div id="teacherRecords" class="muted">No experiment records available yet.</div></div>
+ <div class="panel"><h2>Assignment Preview</h2>
+  <p class="muted">Physics – CRO Waveform Study</p>
+  <p class="muted">Electronics – Voltage Measurement</p>
+  <p class="muted">Computer – Logic Gates Practice</p>
+  <span class="badge blue">Sample assignments for demonstration</span>
+ </div>
+</section>
+
+<!-- REPORTS -->
+<section class="page" id="reports">
+ <h1>Experiment Reports</h1><p class="sub">Generate a printable report from your saved readings.</p>
+ <div class="panel">
+  <h2>Report Generator</h2>
+  <label class="muted">Select experiment record</label>
+  <select id="reportSelect" class="role" style="width:100%;margin:10px 0"><option value="">Choose saved reading</option></select>
+  <button class="btn" onclick="generateReport()">Generate Report</button>
+  <button class="btn secondary" onclick="window.print()">Print / Save PDF</button>
+  <div id="reportOutput" style="margin-top:20px"></div>
+ </div>
+</section>
+
+</div>
+<div class="footer">LABVERSE © 2026 · Virtual Science Laboratory · Educational Demonstration Prototype</div>
+</main>
+</div>
+
+<script>
+const instruments=[
+ {name:"CRO Simulator",lab:"Physics",icon:"〰️",desc:"Waveform, voltage and frequency controls"},
+ {name:"Galvanometer",lab:"Physics",icon:"🧭",desc:"Needle deflection and current simulation"},
+ {name:"Newton's Rings",lab:"Physics",icon:"🔵",desc:"Interference pattern demonstration"},
+ {name:"Digital Multimeter",lab:"Electronics",icon:"📟",desc:"Voltage, current and resistance"},
+ {name:"Function Generator",lab:"Electronics",icon:"〽️",desc:"Signal frequency and amplitude"},
+ {name:"Breadboard Circuit",lab:"Electronics",icon:"🔌",desc:"Electronic circuit practice"},
+ {name:"CPU Simulator",lab:"Computer",icon:"💻",desc:"Basic instruction flow demonstration"},
+ {name:"Logic Gates",lab:"Computer",icon:"🔀",desc:"AND, OR and NOT logic simulation"}
+];
+let current="CRO Simulator",zoomLevel=1,paused=false,hardwareDemoMode=false;
+let records=JSON.parse(localStorage.getItem("labverseRecords")||"[]");
+const $=id=>document.getElementById(id);
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ $("pageTitle").textContent=document.querySelector('[data-page="'+id+'"]')?.textContent.trim()||id;
+ if(id==="experiments")renderExperiments();
+ if(id==="analytics")renderAnalytics();
+ if(id==="teacher")renderTeacher();
+ if(id==="reports")renderReportOptions();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+function openLab(lab){
+ $("labFilter").value=lab;
+ filterInstruments();
+ showPage("instruments");
+}
+function filterInstruments(){
+ const f=$("labFilter").value;
+ const list=instruments.filter(i=>f==="All"||i.lab===f);
+ $("instrumentList").innerHTML=list.map(i=>`
+ <div class="instrument" onclick="openInstrument('${i.name}')">
+ <div class="emoji">${i.icon}</div><span class="badge">${i.lab}</span>
+ <h3>${i.name}</h3><p>${i.desc}</p><button class="btn secondary">Open Instrument →</button>
+ </div>`).join("");
+}
+function openInstrument(name){
+ current=name;
+ $("instrumentTitle").textContent=name;
+ $("screenTitle").textContent=name+" Display";
+ $("instructions").textContent="Adjust the controls and observe the simulated instrument response. Save the readings to your experiment history.";
+ resetInstrument();
+ showPage("workspace");
+}
+function changeRole(){
+ const r=$("role").value;
+ $("avatar").textContent=r==="Teacher"?"T":"S";
+ if(r==="Teacher")showPage("teacher");
+ else showPage("home");
+}
+function changeMode(){
+ const mode=$("mode").value;
+ if(mode==="Hardware"){
+  $("modeMessage").textContent="Hardware mode selected. Connect a compatible physical device to receive real measurements. Demo readings are not real hardware data.";
+ }else{
+  $("modeMessage").textContent="Virtual mode: readings are generated by a software simulation, not a physical instrument.";
+ }
+}
+function values(){
+ return {
+  freq:Number($("freq").value),
+  amp:Number($("amp").value),
+  volt:Number($("volt").value),
+  time:Number($("time").value)/10
+ };
+}
+function updateControls(){
+ const v=values();
+ $("voltVal").textContent=v.volt;
+ $("timeVal").textContent=v.time;
+ $("freqVal").textContent=v.freq;
+ $("ampVal").textContent=v.amp;
+ $("frequencyResult").textContent=v.freq.toFixed(2)+" kHz";
+ $("voltageResult").textContent=v.amp.toFixed(1)+" V";
+ $("screenReading").textContent="Frequency: "+v.freq.toFixed(2)+" kHz";
+ $("screenVoltage").textContent="Voltage: "+v.amp.toFixed(1)+" V";
+ drawWave();
+}
+function drawWave(){
+ const c=$("wave"),ctx=c.getContext("2d");
+ const w=c.width,h=c.height;
+ ctx.fillStyle="#071521";ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle="#24414b";ctx.lineWidth=1;
+ for(let x=0;x<=w;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
+ for(let y=0;y<=h;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ ctx.strokeStyle="#56e6b5";ctx.lineWidth=3;ctx.beginPath();
+ const v=values();
+ for(let x=0;x<w;x++){
+  const y=h/2-Math.sin(x/55*v.freq*zoomLevel)*v.amp*18;
+  if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+ }
+ ctx.stroke();
+ ctx.fillStyle="#8cebd0";ctx.font="14px Arial";
+ ctx.fillText("VIRTUAL SIGNAL DISPLAY",15,22);
+}
+function zoom(d){zoomLevel=Math.max(.4,Math.min(3,zoomLevel+d*.25));drawWave()}
+function pauseWave(){paused=!paused;$("pauseBtn").textContent=paused?"Resume":"Pause"}
+function resetInstrument(){
+ $("volt").value=2;$("time").value=5;$("freq").value=1;$("amp").value=4.5;
+ zoomLevel=1;paused=false;$("pauseBtn").textContent="Pause";
+ $("mode").value="Virtual";changeMode();updateControls();
+}
+function saveExperiment(){
+ const v=values();
+ const item={
+  id:Date.now(),name:current,mode:$("mode").value,
+  freq:v.freq,voltage:v.amp,date:new Date().toLocaleString()
+ };
+ records.unshift(item);
+ localStorage.setItem("labverseRecords",JSON.stringify(records));
+ $("homeCount").textContent=records.length;
+ alert("Reading saved successfully!");
+ renderExperiments();
+}
+function renderExperiments(){
+ $("homeCount").textContent=records.length;
+ $("experimentEmpty").style.display=records.length?"none":"block";
+ $("experimentRows").innerHTML=records.map(r=>`<tr><td>${r.name}</td><td>${r.mode}</td><td>${r.freq} kHz</td><td>${r.voltage} V</td><td>${r.date}</td></tr>`).join("");
+ $("recent").innerHTML=records.length?records.slice(0,3).map(r=>`<p>🔬 ${r.name} · ${r.date}</p>`).join(""):'<div class="empty">No experiments saved yet.</div>';
+}
+function renderAnalytics(){
+ const n=records.length;
+ const avg=(key)=>n?(records.reduce((s,r)=>s+r[key],0)/n).toFixed(2):"0";
+ $("totalReadings").textContent=n;
+ $("avgFrequency").textContent=avg("freq");
+ $("avgVoltage").textContent=avg("voltage");
+ $("hardwareCount").textContent=records.filter(r=>r.mode==="Hardware").length;
+ $("bars").innerHTML=records.length?records.slice(0,8).reverse().map(r=>`<div class="bar" style="height:${Math.max(8,Math.min(100,r.voltage*12))}%"><span>${r.voltage}</span></div>`).join(""):'<p class="muted">Save readings to see chart data.</p>';
+ $("insights").textContent=n?"You have saved "+n+" readings. Average voltage is "+avg("voltage")+" V and average frequency is "+avg("freq")+" kHz.":"No data available yet.";
+}
+function renderTeacher(){
+ $("teacherTotal").textContent=records.length;
+ $("teacherRecords").innerHTML=records.length?records.map(r=>`<p>🔬 ${r.name} | ${r.mode} | ${r.freq} kHz | ${r.voltage} V</p>`).join(""):"No experiment records available yet.";
+}
+function hardwareDemo(){
+ $("hardwareStatus").textContent="DEMO – CONNECTION NOT VERIFIED";
+ $("hardwareMessage").textContent="No actual device data received. Select a physical device and configure its firmware and connection to enable live readings.";
+}
+function exportCSV(){
+ if(!records.length){alert("No readings to export.");return}
+ const rows=[["Instrument","Mode","Frequency kHz","Voltage V","Date"],...records.map(r=>[r.name,r.mode,r.freq,r.voltage,r.date])];
+ const csv=rows.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(",")).join("\n");
+ const blob=new Blob([csv],{type:"text/csv"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="labverse-readings.csv";a.click();URL.revokeObjectURL(a.href);
+}
+function renderReportOptions(){
+ $("reportSelect").innerHTML='<option value="">Choose saved reading</option>'+records.map(r=>`<option value="${r.id}">${r.name} – ${r.date}</option>`).join("");
+}
+function generateReport(){
+ const r=records.find(x=>x.id==$("reportSelect").value);
+ if(!r){alert("Please select a saved experiment.");return}
+ $("reportOutput").innerHTML=`
+ <div class="panel" id="printReport">
+ <h2>LABVERSE – Experiment Report</h2>
+ <p><b>Experiment:</b> ${r.name}</p>
+ <p><b>Mode:</b> ${r.mode}</p>
+ <p><b>Frequency:</b> ${r.freq} kHz</p>
+ <p><b>Voltage:</b> ${r.voltage} V</p>
+ <p><b>Date:</b> ${r.date}</p>
+ <p><b>Result:</b> Recorded values saved successfully.</p>
+ <p class="muted">Educational demonstration record. Verify experimental values before using for a formal lab submission.</p>
+ </div>`;
+}
+function init(){
+ filterInstruments();renderExperiments();updateControls();
+}
+init();
+</script>
+</body>
+</html>
